@@ -294,11 +294,6 @@ class _InternalWeekViewPageState<T extends Object?>
               ),
             ),
           ),
-          Divider(
-            thickness: 1,
-            height: 1,
-            color: themeColor.borderColor,
-          ),
           SizedBox(
             width: widget.width,
             child: Container(
@@ -306,12 +301,12 @@ class _InternalWeekViewPageState<T extends Object?>
                 border: Border(
                   bottom: BorderSide(
                     color: themeColor.borderColor,
-                    width: 2,
+                    width: 1,
                   ),
                 ),
               ),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
                     width: widget.timeLineWidth +

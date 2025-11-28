@@ -150,19 +150,42 @@ extension DateTimeExtensions on DateTime {
     bool showWeekends = true,
   }) {
     final monthDays = <DateTime>[];
-    // Start is the first weekday for each week in a month
-    for (var i = 1, start = 1; i < 7; i++, start += 7) {
-      final datesInWeek =
-          DateTime(year, month, start).datesOfWeek(start: startDay).where(
-                (day) =>
-                    showWeekends ||
-                    (day.weekday != DateTime.saturday &&
-                        day.weekday != DateTime.sunday),
-              );
+
+    // Convert WeekDays enum to DateTime weekday (1=Monday, 7=Sunday)
+    final startDayValue = startDay == WeekDays.sunday ? 7 : startDay.index + 1;
+
+    // Calculate actual weeks needed for this month
+    final firstDayOfMonth = DateTime(year, month, 1);
+    final lastDayOfMonth = DateTime(year, month + 1, 0);
+
+    // Find the first day to display (start of the week containing the 1st)
+    final daysFromStartDay = (firstDayOfMonth.weekday - startDayValue + 7) % 7;
+    final firstWeekStart =
+        firstDayOfMonth.subtract(Duration(days: daysFromStartDay));
+
+    // Find the last day to display (end of the week containing the last day)
+    final daysToEndWeek = (startDayValue + 6 - lastDayOfMonth.weekday) % 7;
+    final lastWeekEnd = lastDayOfMonth.add(Duration(days: daysToEndWeek));
+
+    // Calculate number of weeks
+    final numberOfWeeks =
+        ((lastWeekEnd.difference(firstWeekStart).inDays + 1) / 7).ceil();
+
+    // Generate weeks starting from the actual first week start date
+    for (var i = 0; i < numberOfWeeks; i++) {
+      final weekStartDate = firstWeekStart.add(Duration(days: i * 7));
+      final datesInWeek = weekStartDate.datesOfWeek(start: startDay).where(
+            (day) =>
+                showWeekends ||
+                (day.weekday != DateTime.saturday &&
+                    day.weekday != DateTime.sunday),
+          );
+
       // Check does every date of week belongs to different month
       final allDatesNotInCurrentMonth = datesInWeek.every((date) {
         return date.month != month;
       });
+
       // if entire row contains dates of other month then skip it
       if (hideDaysNotInMonth && allDatesNotInCurrentMonth) {
         continue;
